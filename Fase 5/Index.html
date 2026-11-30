@@ -1,38 +1,315 @@
-# Fase 5 — Mockup / Prototipo Navegable
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGIB — Sistema de Gestión de Inventario para Bodega</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
 
-## Información del Proyecto
-- *Proyecto:* Sistema de Gestión de Inventario para Bodega
-- *Fase:* 5 — Mockup / Prototipo Navegable
-- *Ficha:* 3239188 - ADSO
+  <!-- =====================================================================
+       1. PANTALLA DE INICIO (LANDING PÚBLICA — SIN SELECTOR DE TEMA: H2)
+       ===================================================================== -->
+  <section id="view-landing" class="landing-shell" aria-label="Inicio SGIB">
+    <header class="landing-nav">
+      <div class="brand-mark">
+        <div class="brand-icon" aria-hidden="true">SG</div>
+        <div>
+          <div>SGIB Bodega</div>
+          <div style="font-size:0.75rem; font-weight:500; color:#94A3B8;">Cadena de Sucursales · ADSO Ficha 3239188</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" class="btn btn-primary" id="btn-go-login">
+          Iniciar Turno / Acceder
+        </button>
+      </div>
+    </header>
 
----
+    <main class="landing-hero">
+      <div class="hero-copy">
+        <span class="badge badge-info mb-2">● Prototipo Navegable Fase 5 · Valuación PEPS/FIFO</span>
+        <h1>Control de inventario multi-sucursal con trazabilidad real por lotes</h1>
+        <p>
+          Centraliza entradas, despachos multiproducto, costeo PEPS/FIFO, alertas consolidadas de
+          stock mínimo y administración de usuarios y sucursales desde una única plataforma operativa.
+        </p>
+        <div class="flex flex-wrap gap-1">
+          <button type="button" class="btn btn-primary" id="btn-hero-login">
+            Ingresar al Sistema
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-hero-prereg">
+            Solicitar Pre-registro
+          </button>
+        </div>
+      </div>
 
-## 🔗 Enlace al Prototipo Navegable
-Acceso en vivo al prototipo interactivo para validación de experiencia de usuario:
+      <aside class="dock-panel" aria-label="Estado operativo de bodegas y andenes">
+        <div class="flex items-center justify-between mb-2">
+          <h3>Estado de Andenes en Tiempo Real</h3>
+          <span class="badge badge-success">✓ Operativo</span>
+        </div>
+        <div class="dock-item">
+          <div>
+            <strong>Andén 01 — Bodega Central Norte</strong>
+            <div class="field-hint">Recepción de proveedores · Turno 07:00 – 20:00</div>
+          </div>
+          <span class="badge badge-success">✓ Disponible</span>
+        </div>
+        <div class="dock-item">
+          <div>
+            <strong>Andén 02 — Sucursal Occidente</strong>
+            <div class="field-hint">Despacho multiproducto PEPS en curso</div>
+          </div>
+          <span class="badge badge-warning">▲ En carga</span>
+        </div>
+        <div class="dock-item">
+          <div>
+            <strong>Andén 03 — Sucursal Sur</strong>
+            <div class="field-hint">Verificación de inventario y alertas</div>
+          </div>
+          <span class="badge badge-success">✓ Disponible</span>
+        </div>
+        <div class="mt-2 field-hint">
+          * El cambio de tema visual (claro/oscuro) se habilita únicamente al iniciar sesión con tu perfil (política de seguridad H2).
+        </div>
+      </aside>
+    </main>
 
-👉 **[Abrir Prototipo Navegable](https://share.gemini.google/3lx39sSvK3hG)**
+    <section class="landing-features" aria-label="Capacidades principales">
+      <article class="card">
+        <h3>Valuación PEPS / FIFO</h3>
+        <p class="mt-1">Inventario y facturas liquidados por consumo real de lotes ordenados por fecha de ingreso.</p>
+      </article>
+      <article class="card">
+        <h3>Despacho Multiproducto</h3>
+        <p class="mt-1">Formulario maestro-detalle para salidas y ventas en conjunto sin sobrecarga de clics.</p>
+      </article>
+      <article class="card">
+        <h3>Alertas Consolidadas</h3>
+        <p class="mt-1">Campana in-app y correos resumen (digest multiproducto) configurables para evitar fatiga.</p>
+      </article>
+      <article class="card">
+        <h3>Control Multi-Sucursal y RBAC</h3>
+        <p class="mt-1">Roles diferenciados, onboarding dual con aprobación administrativa y reportes comparativos.</p>
+      </article>
+    </section>
+  </section>
 
-> *Ejecución local:* Si descarga el repositorio, simplemente abra el archivo index.html en cualquier navegador web moderno (Google Chrome, Microsoft Edge, Mozilla Firefox) sin necesidad de configurar servidores locales.
+  <!-- =====================================================================
+       2. AUTENTICACIÓN: LOGIN, PRE-REGISTRO Y RECUPERACIÓN (H2, H3, H4, H5)
+       ===================================================================== -->
+  <section id="view-auth" class="auth-shell hidden" aria-label="Acceso al sistema">
+    <div class="auth-card">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1">
+          <div class="brand-icon" aria-hidden="true">SG</div>
+          <div>
+            <h2 style="font-size:1.15rem;">Acceso SGIB</h2>
+            <div class="field-hint">Sistema de Gestión de Inventario para Bodega</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-landing">← Inicio</button>
+      </div>
 
----
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">Iniciar Sesión</button>
+        <button type="button" class="auth-tab" id="tab-prereg" role="tab" aria-selected="false">Pre-registro</button>
+      </div>
 
-## 📋 Matriz de Cumplimiento de Requerimientos
+      <!-- Formulario Login -->
+      <form id="form-login" novalidate>
+        <div id="login-alert-slot"></div>
+        <div class="form-group mb-2">
+          <label class="form-label" for="login-email">Correo electrónico o usuario <span class="req">*</span></label>
+          <input type="text" id="login-email" class="form-control" placeholder="ej. admin@sgib.com o admin" autocomplete="username" required />
+          <div class="field-feedback" id="err-login-email"></div>
+        </div>
 
-| Requerimiento Evaluado | Estado | Implementación en la Interfaz |
-|---|:---:|---|
-| *1. Estructura de navegación* | Cumplido | Arquitectura SPA (Single Page Application) con menú lateral (sidebar) persistente, breadcrumbs y transiciones fluidas sin recargar página. |
-| *2. Pantalla de inicio* | Cumplido | Vista institucional independiente de bienvenida (Landing Page) con capacidad operativa, estado de andenes de carga y horarios de turno. |
-| *3. Login / Registro* | Cumplido | Acceso controlado con perfiles rápidos (Administrador y Auxiliar) más pestaña interactiva de solicitud de registro para colaboradores. |
-| *4. Dashboard* | Cumplido | Indicadores clave calculados en vivo: total de unidades, valorización monetaria en COP, productos en stock crítico y tabla de actividad reciente. |
-| *5. Formularios* | Cumplido | Formatos con asistencia en mayúsculas para SKU, máscaras automáticas de moneda en COP ($ 1.250.000) y validación de stock disponible. |
-| *6. Listados* | Cumplido | Tablas estructuradas para el Catálogo de Inventario y Kardex transaccional con badges semánticos de estado (Óptimo, Medio, Crítico). |
-| *7. Consultas* | Cumplido | Buscador de texto en tiempo real y panel de filtros avanzados multicriterio con rangos de fecha (Hoy, 7 días, Mes, Rango personalizado). |
-| *8. Detalle de registros* | Cumplido | Ventana modal emergente con ficha técnica del producto, ubicación física en bodega (pasillo, estante, nivel) y mini-tabla con el historial exclusivo de movimientos del SKU. |
-| *9. Mensajes de error y confirmación* | Cumplido | Validación contextual inline en formularios (bordes rojos y mensajes de ayuda), alertas flotantes Toast (éxito, advertencia, error) y modal de confirmación antes de eliminar. |
-| *10. Prototipo navegable* | Cumplido | Entorno completamente reactivo con simulación de transacciones en memoria que actualiza el inventario, dashboard y kardex de forma inmediata. |
+        <div class="form-group mb-1">
+          <label class="form-label" for="login-password">Contraseña <span class="req">*</span></label>
+          <input type="password" id="login-password" class="form-control" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+          <div class="field-feedback" id="err-login-password"></div>
+        </div>
 
----
+        <div class="flex items-center justify-between mb-2">
+          <span class="field-hint">Bloqueo temporal tras 5 intentos fallidos (RN-009)</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-open-forgot" style="padding:0 6px; color:var(--primary);">
+            ¿Olvidó su contraseña?
+          </button>
+        </div>
 
-## 👥 Credenciales de Prueba (Roles Simulados)
-- *Administrador:* Acceso completo a todas las métricas, registro de movimientos, edición y permisos para eliminar registros.
-- *Auxiliar Operativo:* Permisos restringidos a registro de entradas, salidas y consultas (eliminación física bloqueada).
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-submit-login">
+          Ingresar al Sistema
+        </button>
+
+        <!-- H3: Botones de acceso rápido debidamente etiquetados como temporales para Fase 5 -->
+        <div class="demo-roles-box">
+          <div class="flex items-center justify-between">
+            <strong style="font-size:0.82rem;">Acceso rápido por rol (Demo Fase 5)</strong>
+            <span class="badge badge-warning" style="font-size:0.7rem;">Temporal · Retirar en Fase 6</span>
+          </div>
+          <div class="field-hint mt-1">
+            Contraseña demo para todos: <code class="mono">Sgib2026*</code>
+          </div>
+          <div class="demo-roles-grid">
+            <button type="button" class="btn btn-secondary btn-sm demo-role-btn" data-email="admin@sgib.com">Administrador</button>
+            <button type="button" class="btn btn-secondary btn-sm demo-role-btn" data-email="bodega@sgib.com">Enc. Bodega</button>
+            <button type="button" class="btn btn-secondary btn-sm demo-role-btn" data-email="ventas@sgib.com">Vendedor</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Formulario Pre-registro Público (H5) -->
+      <form id="form-prereg" class="hidden" novalidate>
+        <div class="alert-banner mb-2">
+          <span>ℹ️</span>
+          <div>
+            <strong>Flujo de Onboarding (H5):</strong> Tu solicitud quedará en estado <strong>Pendiente</strong> hasta ser autorizada por un Administrador. Si no es autorizada, el registro será eliminado físicamente (<code class="mono">HARD DELETE</code>).
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="pr-doc">Documento / Cédula <span class="req">*</span></label>
+            <input type="text" id="pr-doc" class="form-control" placeholder="Solo dígitos (6-12)" required />
+            <div class="field-feedback" id="err-pr-doc"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pr-name">Nombre completo <span class="req">*</span></label>
+            <input type="text" id="pr-name" class="form-control" placeholder="Ej. María Fernanda Ruiz" required />
+            <div class="field-feedback" id="err-pr-name"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pr-email">Correo corporativo <span class="req">*</span></label>
+            <input type="email" id="pr-email" class="form-control" placeholder="nombre@sgib.com" required />
+            <div class="field-feedback" id="err-pr-email"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pr-user">Usuario <span class="req">*</span></label>
+            <input type="text" id="pr-user" class="form-control" placeholder="ej. mfruiz" required />
+            <div class="field-feedback" id="err-pr-user"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pr-role">Rol solicitado <span class="req">*</span></label>
+            <select id="pr-role" class="form-control" required>
+              <option value="ENCARGADO_BODEGA">Encargado de Bodega</option>
+              <option value="VENDEDOR">Vendedor</option>
+            </select>
+            <div class="field-feedback" id="err-pr-role"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pr-branch">Sucursal solicitada <span class="req">*</span></label>
+            <select id="pr-branch" class="form-control" required></select>
+            <div class="field-feedback" id="err-pr-branch"></div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="pr-pass">Contraseña deseada <span class="req">*</span></label>
+            <input type="password" id="pr-pass" class="form-control" placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número" required />
+            <div class="field-feedback" id="err-pr-pass"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-2" style="width:100%;" id="btn-submit-prereg">
+          Enviar Solicitud de Pre-registro
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3. APLICACIÓN PRINCIPAL SPA (AUTENTICADO)
+       ===================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar Navegación -->
+    <aside id="sidebar" class="sidebar" aria-label="Menú principal">
+      <div class="sidebar-header">
+        <div class="brand-mark" style="font-size:1rem;">
+          <div class="brand-icon" style="width:34px;height:34px;font-size:0.85rem;">SG</div>
+          <span>SGIB Bodega</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon mobile-menu-btn" id="btn-close-sidebar" aria-label="Cerrar menú" style="color:#FFF;">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <!-- Renderizado dinámicamente por RBAC en app.js -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sb-avatar">AD</div>
+          <div style="min-width:0;">
+            <div id="sb-user-name" style="font-weight:700; font-size:0.88rem; color:#FFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Usuario</div>
+            <div id="sb-user-role" style="font-size:0.75rem; color:#94A3B8;">Rol</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-logout" style="width:100%;">
+          Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="flex items-center gap-1">
+          <button type="button" class="btn btn-ghost btn-icon mobile-menu-btn" id="btn-open-sidebar" aria-label="Abrir menú">☰</button>
+          <nav class="breadcrumbs" aria-label="Ruta de navegación" id="breadcrumbs">
+            <span class="crumb-root">SGIB</span>
+            <span>/</span>
+            <strong id="crumb-current">Dashboard</strong>
+          </nav>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- Contexto de Sucursal -->
+          <div class="flex items-center gap-1">
+            <label for="topbar-branch-select" class="sr-only">Sucursal activa</label>
+            <select id="topbar-branch-select" class="form-control" style="min-height:38px; padding:4px 10px; font-size:0.85rem; width:auto;"></select>
+          </div>
+
+          <!-- H2: Cambio de tema SOLO disponible para usuarios autenticados -->
+          <button type="button" class="btn btn-secondary btn-icon" id="btn-toggle-theme" title="Cambiar tema (guardado en tu perfil)" aria-label="Cambiar tema visual">
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+
+          <!-- H6: Campana de notificaciones in-app con badge reactivo -->
+          <button type="button" class="btn btn-secondary btn-icon" id="btn-toggle-notif" title="Centro de notificaciones de stock" aria-label="Notificaciones de stock">
+            <span aria-hidden="true">🔔</span>
+            <span class="bell-badge hidden" id="notif-badge">0</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content-body" tabindex="-1">
+        <!-- Vistas renderizadas dinámicamente por app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Drawer de Notificaciones (H6) -->
+  <aside id="notif-drawer" class="notif-drawer hidden" aria-label="Notificaciones activas">
+    <div class="flex items-center justify-between mb-2">
+      <h3>Alertas de Stock</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-close-notif">Cerrar ✕</button>
+    </div>
+    <div id="notif-drawer-list"></div>
+    <div class="mt-2 flex justify-between gap-1">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-open-alerts-view" style="width:100%;">
+        Configurar Alertas y Digest Email
+      </button>
+    </div>
+  </aside>
+
+  <!-- Root de Modales (H10: backdrop sutil blur 2px) -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+
+  <!-- Contenedor de Toasts (H10: cero window.alert) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,69 +1,31 @@
-# Phase 4 — Database Design: Warehouse Inventory Management System
+# Fase 4 — Diseño de Base de Datos: Sistema de Gestión de Inventario para Bodega (SGIB)
 
-## 1. Entity Identification
-Based on system requirements and use case specifications (authentication, stock intake, sales dispatch, and inventory alerts), seven core entities are established:
-1. **Role:** Access profiles (Admin, Warehouse Clerk, Sales Representative).
-2. **User:** Warehouse staff who authenticate and perform operations in the system.
-3. **Category:** Classification for stored inventory items.
-4. **Supplier:** External business vendors supplying stock.
-5. **Product:** Physical goods stored in the warehouse subject to inventory tracking.
-6. **Inventory_Movement:** Header transaction records for entries, sales dispatches, and inventory write-offs.
-7. **Movement_Detail:** Line items per transaction including quantities and unit prices.
+## 1. Identificación de Entidades
+Con base en los requerimientos de la Fase 2 (multibodega / cadena de sucursales) y las recomendaciones técnicas de la evaluación de Fase 5 (PEPS/FIFO, flujo dual de onboarding y notificaciones consolidadas), el modelo relacional se compone de **13 entidades** normalizadas hasta 3FN:
 
----
-
-## 2. Attribute Definitions
-* **Role:** `role_id`, `role_name`, `description`.
-* **User:** `user_id`, `full_name`, `email`, `password_hash`, `role_id`, `is_active`, `created_at`.
-* **Category:** `category_id`, `category_name`, `description`.
-* **Supplier:** `supplier_id`, `tax_id`, `company_name`, `phone`, `email`, `address`.
-* **Product:** `product_id`, `sku`, `product_name`, `description`, `purchase_price`, `selling_price`, `stock_quantity`, `minimum_stock`, `category_id`.
-* **Inventory_Movement:** `movement_id`, `movement_type`, `movement_date`, `user_id`, `supplier_id`, `reference_number`, `notes`.
-* **Movement_Detail:** `detail_id`, `movement_id`, `product_id`, `quantity`, `unit_price`.
+1. **roles:** Perfiles de acceso (`ADMINISTRADOR`, `ENCARGADO_BODEGA`, `VENDEDOR`).
+2. **sucursales:** Puntos físicos de operación con inventario independiente y estado (`ACTIVA` / `INACTIVA`, cumpliendo RN-006).
+3. **usuarios:** Personal del sistema con máquina de estados (`PENDIENTE`, `ACTIVO`, `INACTIVO`), control de origen (`ADMIN_DIRECTO` vs. `PRE_REGISTRO_PUBLICO`), bloqueo por intentos fallidos (RN-009) y preferencia de tema vinculada a la sesión (H2). Los pre-registros rechazados se eliminan físicamente (`HARD DELETE`, H5).
+4. **password_reset_tokens:** Tokens temporales para recuperación segura de credenciales (RF-002 A1, H4).
+5. **categorias:** Clasificación de productos independiente por sucursal (`UNIQUE(sucursal_id, nombre)`, RN-010).
+6. **proveedores:** Proveedores externos con validación de NIT único (RF-005).
+7. **productos:** Catálogo maestro con validación de precios coherentes (`precio_venta > precio_compra_ref`, RN-007), stock mínimo obligatorio > 0 (RN-011) y ubicación física (pasillo, estante, nivel).
+8. **lotes_inventario:** Base del método de costeo **PEPS / FIFO** (H7, H8). Cada entrada o `INVENTARIO_INICIAL` genera un lote con fecha, costo unitario y saldo disponible por sucursal.
+9. **movimientos_inventario:** Encabezado del Kárdex (`INVENTARIO_INICIAL`, `ENTRADA_COMPRA`, `SALIDA_VENTA`, `SALIDA_DANO_PERDIDA`, `SALIDA_DEVOLUCION`, `SALIDA_AJUSTE`).
+10. **movimiento_detalles:** Líneas multiproducto por cada operación maestro-detalle (H12).
+11. **consumo_lotes_peps:** Tabla puente de trazabilidad contable que registra exactamente cuántas unidades y a qué costo se descontaron de cada lote PEPS en cada salida/venta.
+12. **alertas_stock:** Registro de alertas automáticas (`STOCK_BAJO`, `STOCK_AGOTADO`) con estado (`ACTIVA` / `GESTIONADA`) y bandera `incluida_en_digest` (RF-011, H6).
+13. **config_notificaciones:** Parámetros de canales (In-App / Email) y frecuencia del correo consolidado multiproducto (digest anti-fatiga, H6).
 
 ---
 
-## 3. Primary and Foreign Keys
-* **roles:** PK (`role_id`).
-* **users:** PK (`user_id`) | FK (`role_id` -> `roles.role_id`).
-* **categories:** PK (`category_id`).
-* **suppliers:** PK (`supplier_id`).
-* **products:** PK (`product_id`) | FK (`category_id` -> `categories.category_id`).
-* **inventory_movements:** PK (`movement_id`) | FK (`user_id` -> `users.user_id`), FK (`supplier_id` -> `suppliers.supplier_id`).
-* **movement_details:** PK (`detail_id`) | FK (`movement_id` -> `inventory_movements.movement_id`), FK (`product_id` -> `products.product_id`).
+## 2. Reglas de Integridad y Normalización (1FN a 3FN)
+- **1FN:** Todos los atributos son atómicos; los detalles multiproducto y el consumo por lotes están separados en `movimiento_detalles` y `consumo_lotes_peps`.
+- **2FN:** Todos los atributos no clave dependen completamente de su llave primaria.
+- **3FN:** No existen dependencias transitivas; la valorización real del inventario se obtiene de `lotes_inventario` (`SUM(cantidad_disponible * costo_unitario)`) en lugar de depender de un último precio almacenado en `productos`.
+- **Restricciones CHECK y FK:** Validación de `precio_venta > precio_compra_ref`, `stock_minimo > 0`, `cantidad_disponible BETWEEN 0 AND cantidad_inicial` e integridad referencial `ON DELETE RESTRICT` en sucursales, categorías y productos con historial.
 
 ---
 
-## 4. Relationship Definitions
-* **Role — User (1 : N):** A role can be assigned to multiple users; each user belongs to exactly one role.
-* **Category — Product (1 : N):** A category classifies multiple products; each product belongs to one category.
-* **User — Inventory_Movement (1 : N):** A user records multiple inventory transactions; each transaction is logged by one user.
-* **Supplier — Inventory_Movement (1 : N optional):** A supplier provides multiple intake orders; sales or write-offs do not require a supplier.
-* **Inventory_Movement — Product (M : N):** Decomposed into two `1 : N` relationships via the associative entity `Movement_Detail`:
-  * `Inventory_Movement (1) -> Movement_Detail (N)`
-  * `Product (1) -> Movement_Detail (N)`
-
----
-
-## 5. Normalization Process (1NF to 3NF)
-* **First Normal Form (1NF):**
-  * All attributes contain atomic values.
-  * No repeating groups exist (transaction item lists are isolated into `movement_details`).
-  * Unique primary keys are assigned to each table.
-* **Second Normal Form (2NF):**
-  * Complies with 1NF.
-  * All non-key attributes depend fully on the complete primary key (no partial dependencies on composite keys).
-* **Third Normal Form (3NF):**
-  * Complies with 2NF.
-  * Eliminates transitive dependencies: non-key attributes depend exclusively on the primary key (e.g., supplier metadata is not duplicated in inventory movement headers).
-
----
-
-## 6. Logical Relational Schema
-* **ROLES** (<ins>role_id</ins>, role_name, description)
-* **USERS** (<ins>user_id</ins>, full_name, email, password_hash, <dfn>role_id</dfn>, is_active, created_at)
-* **CATEGORIES** (<ins>category_id</ins>, category_name, description)
-* **SUPPLIERS** (<ins>supplier_id</ins>, tax_id, company_name, phone, email, address)
-* **PRODUCTS** (<ins>product_id</ins>, sku, product_name, description, purchase_price, selling_price, stock_quantity, minimum_stock, <dfn>category_id</dfn>)
-* **INVENTORY_MOVEMENTS** (<ins>movement_id</ins>, movement_type, movement_date, <dfn>user_id</dfn>, <dfn>supplier_id</dfn>, reference_number, notes)
-* **MOVEMENT_DETAILS** (<ins>detail_id</ins>, <dfn>movement_id</dfn>, <dfn>product_id</dfn>, quantity, unit_price)
+## 3. Ejecución del Script DDL
+El script ejecutable para MySQL 8.0+ con tablas, restricciones, índices y datos semilla se encuentra en [schema.sql](schema.sql).
