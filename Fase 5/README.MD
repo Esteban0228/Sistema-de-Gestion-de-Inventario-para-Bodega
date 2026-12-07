@@ -45,3 +45,45 @@ Para abrir el prototipo, simplemente haz doble clic sobre `Fase 5/Index.html` en
 | **Administrador** | `admin@sgib.com` | `admin` | `Sgib2026*` | Global: Usuarios, pre-registros, sucursales, reportes comparativos y operación. |
 | **Encargado de Bodega** | `bodega@sgib.com` | `bodega` | `Sgib2026*` | Sucursal asignada: Inventario, lotes PEPS, entradas, salidas, Kárdex, catálogos y alertas. |
 | **Vendedor** | `ventas@sgib.com` | `ventas` | `Sgib2026*` | Sucursal asignada: Consulta de existencias y registro de ventas multiproducto. |
+
+---
+
+## Evidencias Gráficas del Prototipo (Capturas en Alta Resolución)
+
+Todas las pantallas clave que evidencian el levantamiento de los hallazgos **H1–H13** se encuentran alojadas en `Fase 5/screenshots/`:
+
+### 1. Acceso, Autenticación y Temas (H2, H3, H4, H10)
+- **Landing pública (sin selector de tema anónimo — H2):**  
+  ![Landing pública SGIB](screenshots/01_landing.png)
+- **Inicio de sesión con aviso temporal de botones demo (H3) y recuperación (H4):**  
+  ![Login SGIB](screenshots/02_login_roles_demo.png)
+- **Modal interactivo «¿Olvidó su contraseña?» con token y backdrop sutil 2px (H4, H10):**  
+  ![Recuperación de contraseña](screenshots/03_recuperar_contrasena.png)
+- **Dashboard operativo en modo claro con valorización real PEPS (H7):**  
+  ![Dashboard modo claro](screenshots/04_dashboard_claro.png)
+- **Dashboard en modo oscuro habilitado únicamente tras iniciar sesión (H2):**  
+  ![Dashboard modo oscuro](screenshots/05_dashboard_oscuro.png)
+
+### 2. Operación PEPS/FIFO, Validación Reactiva y Kárdex (H7, H8, H9, H11, H12)
+- **Catálogo de inventario y tabla de desglose por lotes PEPS/FIFO (H7):**  
+  ![Inventario y lotes PEPS](screenshots/06_inventario_lotes_peps.png)
+- **Modal de producto con validación inline en tiempo real, máscara COP e inputs limpios (H8, H9, H11):**  
+  ![Validación reactiva de producto](screenshots/07_modal_producto_validacion_h9.png)
+- **Registro de entradas multiproducto creador de lotes PEPS (RF-007):**  
+  ![Entradas de inventario](screenshots/08_entradas_inventario.png)
+- **Salidas y ventas multiproducto maestro-detalle con consumo y liquidación PEPS (H12):**  
+  ![Salidas multiproducto PEPS](screenshots/09_salidas_multiproducto_peps.png)
+- **Kárdex transaccional con filtros avanzados y movimiento `INVENTARIO_INICIAL` (H8, RF-012):**  
+  ![Kárdex transaccional](screenshots/10_kardex_consultas.png)
+
+### 3. Alertas Consolidadas, Administración y RBAC 403 (H5, H6, H13)
+- **Centro de alertas, configuración paramétrica y vista previa de correo consolidado (H6):**  
+  ![Alertas y digest email](screenshots/11_alertas_digest_email.png)
+- **Panel Administrador — Gestión de usuarios, switch Activo/Inactivo y bandeja de pre-registros (`HARD DELETE`, H5, H13):**  
+  ![Usuarios y pre-registros](screenshots/12_admin_usuarios_preregistros.png)
+- **Panel Administrador — Gestión de sucursales con protección RN-006 (RF-003, H13):**  
+  ![Gestión de sucursales](screenshots/13_admin_sucursales.png)
+- **Panel Administrador — Reportes comparativos multi-sucursal (RF-013, H13):**  
+  ![Reportes comparativos](screenshots/14_admin_reportes_comparativos.png)
+- **Control de acceso RBAC — Pantalla 403 Acceso Restringido para rol operativo (H13):**  
+  ![Protección RBAC 403](screenshots/15_rbac_403_restringido.png)
