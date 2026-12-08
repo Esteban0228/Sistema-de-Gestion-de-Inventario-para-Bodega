@@ -1,2 +1,20 @@
+# Compilados Java (carpeta app/)
 target/
 *.class
+
+# Variables de entorno (OBLIGATORIO: .env nunca se versiona; solo .env.example)
+.env
+.env.local
+.env.*.local
+
+# Node.js / Frontend / Backend
+node_modules/
+dist/
+build/
+.vite/
+*.log
+npm-debug.log*
+
+# Docker volúmenes locales / sistema
+.DS_Store
+Thumbs.db

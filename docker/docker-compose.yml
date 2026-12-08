@@ -1,0 +1,31 @@
+# ============================================================================
+# SGIB — Docker Compose para Base de Datos MySQL 8
+# Ejecutar desde la raíz del proyecto usando el .env único centralizado:
+#   docker compose --env-file .env -f docker/docker-compose.yml up -d
+# ============================================================================
+
+services:
+  mysql:
+    image: ${DOCKER_MYSQL_IMAGE:-mysql:8.0}
+    container_name: ${DOCKER_DB_CONTAINER_NAME:-sgib_mysql}
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT:-3307}:3306"
+    volumes:
+      - sgib_mysql_data:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sgib_mysql_data:
